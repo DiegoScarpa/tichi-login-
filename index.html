@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TichiSolution client portal</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1257a6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/"><img src="favicon.svg" alt="" width="38" height="38">TichiSolution</a><span id="who"></span><button id="out" class="link" hidden>Sign out</button></div></header>
+<p id="demo" class="demo" hidden>Sample data. Nothing here is real or saved. <button class="link" data-demo="owner">See the owner's view</button> <button class="link" data-demo="client">See a client's view</button></p>
+<nav id="tabs" aria-label="Sections" hidden></nav>
+<main id="main" class="wrap"><p>Loading…</p></main>
+<dialog id="box"><div id="box-in"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/supabase.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
