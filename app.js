@@ -163,4 +163,6 @@ const boot = async () => {
   setup ? ownerSetup(sb, setup) : (await sb.auth.getSession()).data.session ? enter(sb) : signIn(sb)
   setInterval(() => { if (me.owner && db?.sb && !document.hidden && !$('#box').open) load().then(draw).catch(() => {}) }, 60000)
 }
+// Opening the private link in a tab that already shows this page changes only the end of the address
+addEventListener('hashchange', () => { if (location.hash.startsWith('#setup=')) location.reload() })
 boot()
