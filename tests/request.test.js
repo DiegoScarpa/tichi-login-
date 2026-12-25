@@ -20,7 +20,7 @@ test('still saved when the email fails', async () => {
   for (const s of [says({ sent: false }, 503), says({}, 404), async () => { throw new Error('down') }, async () => new Response('<html>')]) assert.deepEqual(await handle(fake([row]), ok, 's', s), [200, { saved: true, emailed: false }])
 })
 test('gives the details only for a real id', async () => {
-  assert.deepEqual(await handle(fake([row]), { alert: ID }, 's'), [200, row])
+  assert.deepEqual(await handle(fake([{ ...row, alert_email: 'me@x.co' }]), { alert: ID }, 's'), [200, { ...row, alert_email: 'me@x.co', to: 'me@x.co' }])
   assert.equal((await handle(fake([]), { alert: ID }, 's'))[0], 404); assert.equal((await handle(fake([row]), { alert: "x' or 1=1" }, 's'))[0], 404)
 })
 test('spam is not saved, too many is refused', async () => {

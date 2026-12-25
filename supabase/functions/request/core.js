@@ -30,7 +30,9 @@ export async function handle(db, body, sender, send) {
   if (typeof body?.alert === 'string') { // the website asks what to put in the email
     if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(body.alert)) return [404, { error: 'Not found.' }]
     const { data } = await db.from('web_requests').select('details,reply_to,business').is('emailed_at', null).eq('id', body.alert).gt('created_at', since(24)).maybeSingle()
-    return data ? [200, data] : [404, { error: 'Not found.' }]
+    if (!data) return [404, { error: 'Not found.' }]
+    const { data: set } = await db.from('settings').select('alert_email').maybeSingle()
+    return [200, { ...data, to: set?.alert_email ?? null }]
   }
   const r = read(body)
   if (!r) return [400, { error: 'Check your name, business, phone and city.' }]

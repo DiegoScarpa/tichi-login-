@@ -39,3 +39,6 @@ declare v_lead uuid; v uuid; d text := right(regexp_replace(p_phone,'\D','','g')
 end $$;
 revoke execute on function save_web_request(text,text,text,text,text,text,text,text) from public, anon, authenticated;
 grant execute on function save_web_request(text,text,text,text,text,text,text,text) to service_role;
+
+-- Where the alert emails go. Kept here, not in the code, because this repository can be public.
+alter table settings add column alert_email text check (alert_email ~ '^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$');
