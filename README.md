@@ -11,6 +11,7 @@ Add `?demo` to the address to see it with made-up data.
 - `supabase/schema.sql`: the tables, and the rules for who sees what
 - `supabase/functions/client-login`: lets the owner make client sign-ins
 - `supabase/functions/voice`: used by the phone assistant to offer times, book walkthroughs and save calls
+- `supabase/web-requests.sql` and `supabase/functions/request`: save the form on tichisolution.com as a lead and email the owner
 - `tests/`: `npm test` checks the server code. `tests/access.sql` checks the access rules on an empty Postgres database: `psql -f tests/access.sql`
 
 ## First-time setup
@@ -20,5 +21,6 @@ Add `?demo` to the address to see it with made-up data.
 3. Supabase, Authentication, Sign In / Providers: turn off "Allow new users to sign up".
 4. Supabase, Edge Functions, Secrets: add `VOICE_SECRET`, a long random text (20 characters or more).
 5. Vapi, Integrations, Server Configuration: add a Bearer Token credential with the same text, and attach it to the three tools and the assistant.
+6. Resend: sign up with the owner's email, make an API key with sending access only, and add it in Supabase as `RESEND_API_KEY`.
 
 Never put secret keys, passwords or alarm codes in this repository.

@@ -4,6 +4,7 @@ create schema auth; create table auth.users(id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
 grant usage on schema auth, public to anon, authenticated, service_role; grant execute on function auth.uid() to anon, authenticated, service_role;
 \i supabase/schema.sql
+\i supabase/web-requests.sql
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a','owner@x'),('00000000-0000-0000-0000-000000000001','a@x'),('00000000-0000-0000-0000-000000000002','b@x'),('00000000-0000-0000-0000-000000000009','stranger@x');
 insert into owners values ('00000000-0000-0000-0000-00000000000a');
 insert into clients(id,user_id,business) values ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','A'),('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002','B');
@@ -61,4 +62,18 @@ select denied('double booking', $$select book_walkthrough(current_setting('app.s
 select denied('booking at 3 am', $$select book_walkthrough(date_trunc('day',now())+interval '5 days 10 hours','Z','Z','1','','','')$$);
 select save_phone_lead('Acme again',null,'+18015550100',null,'called back');
 select t('same phone updates, not duplicates', (select count(*) from leads where phone like '%555-0100')=1 and (select notes like '%called back' from leads where business='Acme'));
+\echo == website form server
+select save_web_request('s1','Ana','Oak Insurance','801-555-0199','ana@oak.com','Sandy','Size: Not sure','d1');
+select t('form saved a lead', (select source='Website' and stage='New' and next_follow_up is not null from leads where business='Oak Insurance'));
+select save_web_request('s1','Ana','Oak Insurance','801-555-0199','ana@oak.com','Sandy','Size: Not sure','d1');
+select t('double click counts once', (select count(*) from web_requests)=1);
+select save_web_request('s1','Ana','Oak','(801) 555-0199',null,'Sandy','again','d2');
+select t('same phone, one lead', (select count(*) from leads where phone='801-555-0199')=1 and (select notes like '%again' from leads where phone='801-555-0199'));
+do $$ begin for i in 3..5 loop perform public.save_web_request('s1','Ana','Oak','801-555-0199',null,'Sandy','x','d'||i); end loop; end $$;
+select denied('sixth in an hour', $$select save_web_request('s1','Ana','Oak','801-555-0199',null,'Sandy','x','d6')$$);
+reset role; set role anon;
+select denied('visitor reads web requests','select * from web_requests');
+select denied('visitor calls the save function', $$select save_web_request('s','a','b','8015550100',null,'c','n','d')$$);
+reset role; set role authenticated; set app.uid='00000000-0000-0000-0000-000000000001';
+select t('client sees no web requests', (select count(*) from web_requests)=0);
 \echo ALL PASSED
