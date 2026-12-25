@@ -14,7 +14,7 @@ Deno.serve(async (req: Request) => {
     const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim()
     const sender = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key + ip)))].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')
     const db = createClient(Deno.env.get('SUPABASE_URL')!, key, { auth: { persistSession: false } })
-    const [status, out] = await handle(db, body, sender, Deno.env.get('RESEND_API_KEY') ?? '')
+    const [status, out] = await handle(db, body, sender)
     return Response.json(out, { status, headers })
   } catch (e) {
     console.error('request failed', (e as Error)?.message)
