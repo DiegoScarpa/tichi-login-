@@ -135,6 +135,21 @@ function choosePassword(sb) {
   $('#main').innerHTML = `<div class="login"><h1>Choose your password</h1><form><label for="p1">New password, 12 characters or more<input id="p1" type="password" autocomplete="new-password" minlength="12" required></label><label for="p2">Type it again<input id="p2" type="password" autocomplete="new-password" required></label><p class="err" role="alert"></p><button class="btn">Save password</button></form></div>`
   $('.login form').onsubmit = async e => { e.preventDefault(); if ($('#p1').value !== $('#p2').value) return $('.err').textContent = "The two passwords don't match."; const { error } = await sb.auth.updateUser({ password: $('#p1').value, data: { must_change: false } }); if (error) $('.err').textContent = error.message; else enter(sb) }
 }
+// The owner's private link, used once
+function ownerSetup(sb, code) {
+  $('#main').innerHTML = `<div class="login"><h1>Create your owner account</h1><p style="margin-top:12px">This link works once. With this account you see all your leads, clients and calls. Clients never see them.</p><form><label for="email">Your email<input id="email" type="email" autocomplete="username" required></label><label for="p1">Password, 12 characters or more<input id="p1" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label><label for="p2">Type it again<input id="p2" type="password" autocomplete="new-password" required></label><p class="err" role="alert"></p><button class="btn">Create my account</button></form></div>`
+  $('.login form').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('.btn'), email = $('#email').value.trim(), password = $('#p1').value, no = t => { $('.err').textContent = t; b.disabled = false }
+    if (password !== $('#p2').value) return no("The two passwords don't match.")
+    b.disabled = true; $('.err').textContent = ''
+    try {
+      const r = await fetch(url + '/functions/v1/owner-setup', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key }, body: JSON.stringify({ code, email, password }) }), j = await r.json().catch(() => ({}))
+      if (!r.ok) return no(j.error || 'That did not work. Try again.')
+    } catch { return no('No connection. Check your internet and try again.') }
+    history.replaceState(null, '', location.pathname)
+    const { error } = await sb.auth.signInWithPassword({ email, password }); error ? signIn(sb, 'Your account is ready. Sign in.') : enter(sb)
+  }
+}
 async function enter(sb) {
   const { data: { user } } = await sb.auth.getUser(); if (!user) return signIn(sb)
   $('#out').hidden = false; $('#out').onclick = async () => { await sb.auth.signOut(); D = {}; me = { owner: false, client: null }; tab = null; signIn(sb) }
@@ -144,7 +159,8 @@ async function enter(sb) {
 async function startDemo(as) { $('#demo').hidden = false; tab = null; me = { owner: as === 'owner', client: null }; db = sample(as); await load(); draw() }
 const boot = async () => {
   if (new URLSearchParams(location.search).has('demo') || window.PORTAL_DEMO) return startDemo('owner')
-  const sb = supabase.createClient(url, key); (await sb.auth.getSession()).data.session ? enter(sb) : signIn(sb)
+  const sb = supabase.createClient(url, key), setup = location.hash.match(/^#setup=([0-9a-f]+)$/)?.[1]
+  setup ? ownerSetup(sb, setup) : (await sb.auth.getSession()).data.session ? enter(sb) : signIn(sb)
   setInterval(() => { if (me.owner && db?.sb && !document.hidden && !$('#box').open) load().then(draw).catch(() => {}) }, 60000)
 }
 boot()

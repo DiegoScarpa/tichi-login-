@@ -5,6 +5,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth, public to anon, authenticated, service_role; grant execute on function auth.uid() to anon, authenticated, service_role;
 \i supabase/schema.sql
 \i supabase/web-requests.sql
+\i supabase/owner-setup.sql
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a','owner@x'),('00000000-0000-0000-0000-000000000001','a@x'),('00000000-0000-0000-0000-000000000002','b@x'),('00000000-0000-0000-0000-000000000009','stranger@x');
 insert into owners values ('00000000-0000-0000-0000-00000000000a');
 insert into clients(id,user_id,business) values ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','A'),('10000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000002','B');
@@ -73,7 +74,10 @@ do $$ begin for i in 3..5 loop perform public.save_web_request('s1','Ana','Oak',
 select denied('sixth in an hour', $$select save_web_request('s1','Ana','Oak','801-555-0199',null,'Sandy','x','d6')$$);
 reset role; set role anon;
 select denied('visitor reads web requests','select * from web_requests');
+select denied('visitor reads setup links','select * from owner_setup');
+select denied('visitor adds a setup link',$$insert into owner_setup(code_hash) values ('x')$$);
 select denied('visitor calls the save function', $$select save_web_request('s','a','b','8015550100',null,'c','n','d')$$);
 reset role; set role authenticated; set app.uid='00000000-0000-0000-0000-000000000001';
 select t('client sees no web requests', (select count(*) from web_requests)=0);
+select denied('client adds a setup link',$$insert into owner_setup(code_hash) values ('x')$$);
 \echo ALL PASSED
