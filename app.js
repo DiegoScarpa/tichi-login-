@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s)
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const TZ = 'America/Denver', PHONE = '801-970-0238'
 const STAGES = ['New', 'Contacted', 'Walkthrough', 'Quote sent', 'Won', 'Lost']
-const SOURCES = ['Website', 'Phone assistant', 'Phone', 'Google', 'Yelp', 'Referral', 'Visit', 'Email', 'Social media', 'Other']
+const SOURCES = ['Website', 'Google ad', 'Local Services Ads', 'Phone assistant', 'Phone', 'Google', 'Yelp', 'Referral', 'Visit', 'Email', 'Social media', 'Other']
 const fmt = (d, o) => new Date(d).toLocaleString('en-US', { timeZone: TZ, ...o })
 const when = d => fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + fmt(d, { hour: 'numeric', minute: '2-digit' })
 const short = d => fmt(d, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
